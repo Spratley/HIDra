@@ -142,10 +142,7 @@ namespace
         HIDra::HIDra_UInt32 eventStringHash = HashUTF8(eventString);
 
 #define HIDra_EM_UTF8_TO_KEYCODE_X(utf8Str, keyCode) case HashUTF8(utf8Str): return keyCode;
-        switch (eventStringHash)
-        {
-            HIDra_EM_UTF8_TO_KEYCODE_MAPPING default : return HIDra::KEYCODE_UNKNOWN;
-        }
+        switch (eventStringHash) { HIDra_EM_UTF8_TO_KEYCODE_MAPPING default : return HIDra::KEYCODE_UNKNOWN; }
 #undef HIDra_EM_UTF8_TO_KEYCODE_X
     }
 #undef HIDra_EM_UTF8_TO_KEYCODE_MAPPING
@@ -164,7 +161,14 @@ namespace
         HIDra::KeyCode const keyCode = GetKeyCodeFromEMUTF8(event->code);
         HIDra::Core& core = *static_cast<HIDra::Core*>(hidraCorePtr);
         core.GetKeyboardHandler().SetKeyState(keyCode, isKeyDown);
-        return true; // TODO: Allow F5 and other browser-specific buttons to passthrough?
+
+        if (strcmp(event->key, "F5") == 0)
+        {
+            // Allow F5 to passthrough back to the browser
+            return false;
+        }
+
+        return true;
     }
 
     // GAMEPAD
