@@ -11,6 +11,20 @@
 // Note: HIDra doesn't have OSX support yet
 #define HIDra_Platform_OSX 0x03
 
+// -=-= Utility =-=-
+#define HIDra_Unused(Object) (void)Object
+
+#define HIDra_If_Enabled(HIDra_Feature, Expression) HIDra_Concatenate(HIDra_If_Enabled_, HIDra_Feature)(Expression)
+#define HIDra_If_Enabled_0x01(Expression) Expression
+#define HIDra_If_Enabled_0x00(Expression)
+
+#define HIDra_If_Disabled(HIDra_Feature, Expression) HIDra_Concatenate(HIDra_If_Disabled_, HIDra_Feature)(Expression)
+#define HIDra_If_Disabled_0x01(Expression)
+#define HIDra_If_Disabled_0x00(Expression) Expression
+
+#define HIDra_Concatenate(X, Y) HIDra_Concatenate_Impl(X, Y)
+#define HIDra_Concatenate_Impl(X, Y) X##Y
+
 // Controls what features are compiled
 // To customize your build of HIDra, add the following file somewhere in your project
 // Make sure to add its location to your Additional Include Directories so you don't have to edit everywhere it's used
@@ -32,7 +46,7 @@
 #define HIDra_Gamepad HIDra_Enable
 #endif // ndef HIDra_Gamepad
 
-// TODO: Validate that these work independantly
+// TODO: Validate that these work independently
 #ifndef HIDra_GP_Generic
 #define HIDra_GP_Generic HIDra_Enable
 #endif // ndef HIDra_GP_Generic
@@ -56,11 +70,20 @@
 #define HIDra_Debug HIDra_Disable
 #endif // ndef HIDra_Debug
 
+// -=-= Disable Features if Master Toggle is Disabled =-=-
+#if !HIDra_Gamepad
+#undef HIDra_GP_Generic
+#undef HIDra_GP_Multiple
+
+#define HIDra_GP_Generic HIDra_Disable
+#define HIDra_GP_Multiple HIDra_Disable
+#endif // !HIDra_Gamepad
+
 // Configuration Validation
 #if !HIDra_Gamepad && !HIDra_Keyboard && !HIDra_Mouse
 #error You're using HIDra but nothing is enabled? Bruh
 #endif // !HIDra_Gamepad && !HIDra_Keyboard && !HIDra_Mouse
 
 #if HIDra_Gamepad && !HIDra_GP_Generic && !HIDra_GP_Multiple
-#error You need at least one kind of gamepad support (facepalm)
+#error You need at least one kind of gamepad support if HIDra_Gamepad is enabled (facepalm)
 #endif // HIDra_Gamepad && !HIDra_GP_Generic && !HIDra_GP_Multiple

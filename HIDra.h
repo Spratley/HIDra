@@ -1,72 +1,97 @@
 #pragma once
+
 #include "Core/HIDraCore.h"
+#include "Defs/HIDraDefs.h"
 #include "HIDraEnums.h"
+#include "HIDraTypes.h"
+
+// clang-format off
 
 namespace HIDra
 {
-    // inline bool Init(PlatformCoreInitData& initData) { return Core::GetInstance().Init(initData); }
     inline void Flush() { return Core::GetInstance().Flush(); }
 
-#if HIDra_Keyboard
-    inline bool GetKey(KeyCode keyCode) { return Core::GetInstanceConst().GetKeyboardHandler().GetKey(keyCode); }
+    // Keyboard
+    inline bool GetKey(KeyCode keyCode)
+    {
+        HIDra_If_Enabled(HIDra_Keyboard, { return Core::GetInstanceConst().GetKeyboardHandler().GetKey(keyCode); })
+        HIDra_If_Disabled(HIDra_Keyboard, HIDra_Unused(keyCode); return false;)
+    }
+
     inline bool GetKeyDown(KeyCode keyCode)
     {
-        return Core::GetInstanceConst().GetKeyboardHandler().GetKeyDown(keyCode);
+        HIDra_If_Enabled(HIDra_Keyboard, { return Core::GetInstanceConst().GetKeyboardHandler().GetKeyDown(keyCode); })
+        HIDra_If_Disabled(HIDra_Keyboard, HIDra_Unused(keyCode); return false;)
     }
-    inline bool GetKeyUp(KeyCode keyCode) { return Core::GetInstanceConst().GetKeyboardHandler().GetKeyUp(keyCode); }
-#endif // HIDra_Keyboard
 
-#if HIDra_Gamepad
-    // Enable overrides to poll a specific ID only if the feature is enabled
-#if HIDra_GP_Multiple
+    inline bool GetKeyUp(KeyCode keyCode)
+    {
+        HIDra_If_Enabled(HIDra_Keyboard, { return Core::GetInstanceConst().GetKeyboardHandler().GetKeyUp(keyCode); })
+        HIDra_If_Disabled(HIDra_Keyboard, HIDra_Unused(keyCode); return false;)
+    }
+
+    // Gamepad
     // TODO: Validate GamepadID
-    inline float GetAxis(GamepadAxisID axis, GamepadID gamepadID)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetAxis(axis);
-    }
-    inline Vec2f GetAxis2D(GamepadAxisID axis, GamepadID gamepadID)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetAxis2D(axis);
-    }
 
-    inline bool GetButton(GamepadButtonFlags button, GamepadID gamepadID)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetButton(button);
-    }
-    inline bool GetButtonDown(GamepadButtonFlags button, GamepadID gamepadID)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetButtonDown(button);
-    }
-    inline bool GetButtonUp(GamepadButtonFlags button, GamepadID gamepadID)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetButtonUp(button);
-    }
-#endif // HIDra_GP_Multiple
-
-    // Enable overrides to poll generic gamepad only if the feature is enabled
-#if HIDra_GP_Generic
     inline float GetAxis(GamepadAxisID axis)
     {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetAxis(axis);
+        HIDra_If_Enabled(HIDra_GP_Generic, { return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetAxis(axis); })
+        HIDra_If_Disabled(HIDra_GP_Generic, HIDra_Unused(axis); return 0.0f;)
     }
+
+    inline float GetAxis(GamepadAxisID axis, GamepadID gamepadID)
+    {
+        HIDra_If_Enabled(HIDra_GP_Multiple, { return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetAxis(axis); })
+        HIDra_If_Disabled(HIDra_GP_Multiple, HIDra_Unused(axis); HIDra_Unused(gamepadID); return 0.0f;)
+    }
+
     inline Vec2f GetAxis2D(GamepadAxisID axis)
     {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetAxis2D(axis);
+        HIDra_If_Enabled(HIDra_GP_Generic, { return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetAxis2D(axis); })
+        HIDra_If_Disabled(HIDra_GP_Generic, HIDra_Unused(axis); return Vec2f{};)
+    }
+
+    inline Vec2f GetAxis2D(GamepadAxisID axis, GamepadID gamepadID)
+    {
+        HIDra_If_Enabled(HIDra_GP_Multiple, { return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetAxis2D(axis); })
+        HIDra_If_Disabled(HIDra_GP_Multiple, HIDra_Unused(axis); HIDra_Unused(gamepadID); return Vec2f{};)
     }
 
     inline bool GetButton(GamepadButtonFlags button)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetButton(button);
+    { 
+        HIDra_If_Enabled(HIDra_GP_Generic, { return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetButton(button); })
+        HIDra_If_Disabled(HIDra_GP_Generic, HIDra_Unused(button); return false;)
     }
+    
+    inline bool GetButton(GamepadButtonFlags button, GamepadID gamepadID)
+    { 
+        HIDra_If_Enabled(HIDra_GP_Multiple, { return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetButton(button); })
+        HIDra_If_Disabled(HIDra_GP_Multiple, HIDra_Unused(button); HIDra_Unused(gamepadID); return false;)
+    }
+    
     inline bool GetButtonDown(GamepadButtonFlags button)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetButtonDown(button);
+    { 
+        HIDra_If_Enabled(HIDra_GP_Generic, { return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetButtonDown(button); })
+        HIDra_If_Disabled(HIDra_GP_Generic, HIDra_Unused(button); return false;)
     }
+    
+    inline bool GetButtonDown(GamepadButtonFlags button, GamepadID gamepadID)
+    { 
+        HIDra_If_Enabled(HIDra_GP_Multiple, { return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetButtonDown(button); })
+        HIDra_If_Disabled(HIDra_GP_Multiple, HIDra_Unused(button); HIDra_Unused(gamepadID); return false;)
+    }
+    
     inline bool GetButtonUp(GamepadButtonFlags button)
-    {
-        return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetButtonUp(button);
+    { 
+        HIDra_If_Enabled(HIDra_GP_Generic, { return Core::GetInstanceConst().GetGamepadHandler().GetGenericGamepad().GetButtonUp(button); })
+        HIDra_If_Disabled(HIDra_GP_Generic, HIDra_Unused(button); return false;)
     }
-#endif // HIDra_GP_Generic
-
-#endif // HIDra_Gamepad
+    
+    inline bool GetButtonUp(GamepadButtonFlags button, GamepadID gamepadID)
+    { 
+        HIDra_If_Enabled(HIDra_GP_Multiple, { return Core::GetInstanceConst().GetGamepadHandler().GetGamepad(gamepadID)->GetButtonUp(button); })
+        HIDra_If_Disabled(HIDra_GP_Multiple, HIDra_Unused(button); HIDra_Unused(gamepadID); return false;)
+    }
 } // namespace HIDra
+
+// clang-format on

@@ -141,6 +141,8 @@ namespace
 
     bool InitGamepadHandler(HIDra::GamepadHandler& gamepadHandler, HWND hWnd)
     {
+        HIDra_Unused(gamepadHandler);
+        HIDra_Unused(hWnd);
 #if HIDra_Gamepad
         if (!SubscribeToDeviceChanges(hWnd))
         {
@@ -150,7 +152,6 @@ namespace
 #if HIDra_GP_Multiple
         return gamepadHandler.GatherAllGamepads();
 #else
-        static_cast<void*>(gamepadHandler);
         return true;
 #endif // HIDra_GP_Multiple
 #endif // HIDra_Gamepad
@@ -177,7 +178,11 @@ namespace HIDra
             return false;
         }
 
+#if HIDra_Gamepad
         return InitGamepadHandler(m_gamepadHandler, hWnd);
+#else
+        return true;
+#endif HIDra_Gamepad
     }
 
     void Core::PostFlush()

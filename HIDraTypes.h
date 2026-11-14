@@ -14,7 +14,6 @@ namespace HIDra
     using HIDra_UInt16 = unsigned short;
     using HIDra_UInt8 = unsigned char;
 
-#if HIDra_Gamepad
     struct GamepadID
     {
         // If there's more than 256 gamepads connected you've got bigger problems than ID collisions
@@ -37,7 +36,6 @@ namespace HIDra
 
     using Vendor = HIDra_UInt16;
     using Product = HIDra_UInt16;
-#endif // HIDra_Gamepad
 
     struct Vec2f
     {
@@ -51,17 +49,11 @@ namespace HIDra
 
         // Used for averaging
         friend Vec2f operator+(Vec2f const& lhs, Vec2f const& rhs)
-        {
-            return Vec2f(lhs.m_x + rhs.m_x, lhs.m_y + rhs.m_y);
-        }
+        { return Vec2f(lhs.m_x + rhs.m_x, lhs.m_y + rhs.m_y); }
         friend Vec2f operator*(Vec2f const& vec, HIDra_UInt32 scalar)
-        {
-            return Vec2f(vec.m_x * scalar, vec.m_y * scalar);
-        }
+        { return Vec2f(vec.m_x * scalar, vec.m_y * scalar); }
         friend Vec2f operator/(Vec2f const& vec, HIDra_UInt32 scalar)
-        {
-            return Vec2f(vec.m_x / scalar, vec.m_y / scalar);
-        }
+        { return Vec2f(vec.m_x / scalar, vec.m_y / scalar); }
 
         float m_x = 0.0f;
         float m_y = 0.0f;
@@ -120,9 +112,7 @@ namespace HIDra
 
     template <HIDra_UInt32 ByteCount>
     inline void BigBitfield<ByteCount>::ZeroMemory()
-    {
-        memset(m_dataPages, 0, sizeof(m_dataPages));
-    }
+    { memset(m_dataPages, 0, sizeof(m_dataPages)); }
 
     template <HIDra_UInt32 ByteCount>
     inline bool BigBitfield<ByteCount>::GetPagedIndex(HIDra_UInt32 bitIndex,

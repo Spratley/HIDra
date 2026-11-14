@@ -5,7 +5,6 @@
 namespace HIDra
 {
     // Keyboard
-#if HIDra_Keyboard
     enum KeyCode : HIDra_UInt32
     {
          KEYCODE_INVALID = 0xFFFFFFFF
@@ -103,12 +102,10 @@ namespace HIDra
         , KEYCODE_UNKNOWN
         , KEYCODE_COUNT
     };
-#endif // HIDra_Keyboard
 
     // Mouse
 
     // Gamepad
-#if HIDra_Gamepad
     enum GamepadButtonFlags : HIDra_UInt16
     {
           BID_NONE = 0
@@ -145,6 +142,5 @@ namespace HIDra
 
         , AID_COUNT
     };
-#endif // HIDra_Gamepad
 }
 
