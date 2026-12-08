@@ -12,7 +12,7 @@ namespace HIDraGamepad_Private
     }
 
     // TODO: Expose as a parameter to be configured?
-    constexpr float DeadZone = 0.05f;
+    constexpr float DeadZone = 0.08f;
 
     constexpr float SanitizeFloat(float value) 
     {
